@@ -7,9 +7,11 @@ router.post("/", async(req, res)=>{
     try{
         const {playerName, score, total}= req.body;
 
-        if(!playerName || typeof score !== number || typeof total !== number){
+        if(!playerName || typeof score !== "number" || typeof total !== "number"){
             return res.status(400).json({message: "Invalid score data."});
         }
+
+        const savedScore= await Score.create({playerName, score, total});
 
         res.status(201).json(savedScore);
     } catch(error){
@@ -22,7 +24,7 @@ router.post("/", async(req, res)=>{
 router.get("/", async(req, res)=>{
     try{
         const scores= await Score.find()
-        .sort({score: 1, createdAt: -1})
+        .sort({score: -1, createdAt: 1})
         .limit(10);
 
         res.json(scores);

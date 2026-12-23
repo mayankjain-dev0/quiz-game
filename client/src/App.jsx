@@ -42,6 +42,22 @@ function App(){
         setScreen("home");
     };
 
+    const saveScore= async (finalScore)=>{
+        try{
+            await fetch("http://localhost:5000/api/scores",{
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    playerName: playerName.trim(),
+                    score: finalScore,
+                    total: questions.length,
+                }),
+            });
+        }catch(error){
+            console.error("Failed to save score:", error);
+        }
+    };
+
     const handleNextQuestion=async ()=>{
         const currentQ =questions[currentQuestion];
         let newScore= score;
@@ -68,6 +84,7 @@ function App(){
         setScore(newScore);
 
         if(currentQuestion === questions.length-1){
+            await saveScore(newScore);
             setScreen("result");
         }else{
             setCurrentQuestion(currentQuestion + 1);
@@ -103,9 +120,10 @@ function App(){
                         placeholder="Enter your name"
                         value={playerName}
                         onChange={(e)=> setPlayerName(e.target.value)}
+                        maxLength={20}
                     />
 
-                    <button onClick={startGame}>START GAME</button>
+                    <button onClick={startGame} disabled={!playerName.trim()}>START GAME</button>
                     <button onClick={exitGame}>EXIT</button>
                 </div>
             </div>
